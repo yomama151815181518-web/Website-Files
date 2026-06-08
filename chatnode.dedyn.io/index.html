@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ChatNode</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: white;
+      margin: 0;
+      display: flex;
+      height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 10px;
+      background: #111;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .chat {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin-bottom: 8px;
+    }
+
+    .input {
+      display: flex;
+      border-top: 1px solid #333;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+      background: #222;
+      color: white;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      background: #3a8cff;
+      color: white;
+      cursor: pointer;
+    }
+
+    .nameScreen {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="nameScreen" class="nameScreen">
+    <h2 style="text-align:center;">Enter your name</h2>
+    <input id="nameInput" placeholder="Your name">
+    <button onclick="startChat()">Continue</button>
+  </div>
+
+  <div id="chatScreen" class="hidden" style="height:100%; display:flex; flex-direction:column;">
+    <div class="header" id="status">Connecting...</div>
+    <div class="chat" id="chat"></div>
+    <div class="input">
+      <input id="msgInput" placeholder="Type message..." onkeydown="if(event.key==='Enter')sendMessage()">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let ws;
+let username = "";
+
+function startChat() {
+  username = document.getElementById("nameInput").value.trim();
+  if (!username) return;
+
+  document.getElementById("nameScreen").classList.add("hidden");
+  document.getElementById("chatScreen").classList.remove("hidden");
+
+  connect();
+}
+
+function connect() {
+  const protocol = location.protocol === "https:" ? "wss://" : "ws://";
+  ws = new WebSocket(protocol + location.host + "/ws");
+
+  const status = document.getElementById("status");
+
+  ws.onopen = () => {
+    status.textContent = "Connected";
+  };
+
+  ws.onclose = () => {
+    status.textContent = "Disconnected";
+  };
+
+  ws.onerror = () => {
+    status.textContent = "Error";
+  };
+
+  ws.onmessage = (event) => {
+    addMessage(event.data);
+  };
+}
+
+function sendMessage() {
+  const input = document.getElementById("msgInput");
+  const msg = input.value.trim();
+  if (!msg || !ws || ws.readyState !== 1) return;
+
+  const fullMsg = username + ": " + msg;
+  ws.send(fullMsg);
+  input.value = "";
+}
+
+function addMessage(msg) {
+  const chat = document.getElementById("chat");
+  const div = document.createElement("div");
+  div.className = "message";
+  div.textContent = msg;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>

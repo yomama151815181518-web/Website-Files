@@ -1,0 +1,27 @@
+craftmine2.duckdns.org {
+    root * /Users/mateo/craftmine2.duckdns.org
+    file_server
+}
+
+mateomc.ddns.net {
+    root * /Users/mateo/mateomc.ddns.net
+    file_server
+}
+
+chatnode.dedyn.io {
+    root * /Users/mateo/chatnode.dedyn.io
+    file_server
+
+    reverse_proxy /ws localhost:3000
+}
+
+:80 {
+    root * /Users/mateo/mateomc.ddns.net
+    file_server
+}
+
+:8000 {
+    root * /Users/mateo/chatnode.dedyn.io
+    file_server
+}
+
